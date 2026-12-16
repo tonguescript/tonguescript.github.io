@@ -36,6 +36,17 @@ h1 {
   letter-spacing: -0.02em;
   margin: 0 0 1rem;
   max-width: 14em;
+  display: flex;
+  align-items: center;
+  gap: .22em;
+}
+h1 .logo { flex: none; width: .82em; height: .82em; overflow: visible; }
+h1 .logo .tongue { transform-box: fill-box; transform-origin: 50% 0; }
+h1:hover .logo .tongue { animation: wiggle .5s ease-in-out 2; }
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  25% { transform: rotate(-9deg) translateY(1px); }
+  75% { transform: rotate(9deg) translateY(1px); }
 }
 .sub { font-size: 1.125rem; margin: 0 0 1.75rem; max-width: 36em; }
 .sub.tagline { font-weight: 700; margin-bottom: .4rem; }

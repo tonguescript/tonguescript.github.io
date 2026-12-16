@@ -14,6 +14,7 @@ const { ENTRIES, BASE_URL, SITE_NAME, TAGLINE } = new Function(read("data.js") +
 const DOMAIN = new URL(BASE_URL).host + new URL(BASE_URL).pathname.replace(/\/$/, ""); // shown in the images
 const entries = ENTRIES.filter((e) => !e.fallback); // the fallback has no page of its own: it shares the home URL
 
+const LOGO = "<svg class=\"logo\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"32\" height=\"32\" rx=\"8\" fill=\"#FFD23F\"/><path d=\"M6 6.5 12.5 11 6 15.5M26 6.5 19.5 11 26 15.5\" fill=\"none\" stroke=\"#14161F\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g class=\"tongue\"><path d=\"M12.2 20.5h7.6v5a3.8 3.8 0 0 1-7.6 0z\" fill=\"#FF6FA8\" stroke=\"#14161F\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><rect x=\"15.2\" y=\"23\" width=\"1.6\" height=\"4.2\" rx=\".4\" fill=\"#14161F\"/></g><path d=\"M6.5 20.5Q16 24 25.5 20.5\" fill=\"none\" stroke=\"#14161F\" stroke-width=\"2.8\" stroke-linecap=\"round\"/></svg>";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // ---- entry pages: index.html with its meta block swapped ----
@@ -101,12 +102,15 @@ html,body{margin:0;width:1200px;height:630px;background:var(--cobalt);font-famil
 .pills{position:absolute;left:36px;right:36px;bottom:92px;display:flex;flex-wrap:wrap;gap:14px}
 .pill{background:var(--paper);color:var(--ink);font-weight:600;font-size:30px;border-radius:999px;padding:8px 26px}
 .pill.y{background:var(--signal)}
+.logo{display:block;flex:none}
+.dh{display:flex;align-items:center;gap:.14em}.dh .logo{width:.8em;height:.8em}
+.foot span{display:flex;align-items:center;gap:12px}.foot .logo{width:34px;height:34px}
 .dfoot{position:absolute;left:36px;bottom:34px;font-size:30px;color:var(--paper)}
 `;
 
 function ogHtml(e) {
   if (!e) {
-    return `<style>${css}</style><div class="dh">${esc(SITE_NAME)}</div><div class="dq">${esc(TAGLINE)}</div>
+    return `<style>${css}</style><div class="dh">${LOGO}<span>${esc(SITE_NAME)}</span></div><div class="dq">${esc(TAGLINE)}</div>
 <div class="pills"><span class="pill">German</span><span class="pill y">Rust</span><span class="pill">Italian</span><span class="pill y">JavaScript</span><span class="pill">Dutch</span><span class="pill y">Python</span><span class="pill">Klingon</span><span class="pill y">Brainfuck</span></div>
 <div class="dfoot">${DOMAIN}</div>`;
   }
@@ -115,7 +119,7 @@ function ogHtml(e) {
 <p class="small compile">you compile to</p>
 <span class="lang" id="lang"><span class="hl">${esc(e.lang)}</span></span>
 <p class="joke" id="joke">${esc(e.joke)}</p>
-<div class="foot"><span>${esc(SITE_NAME)}</span><b>${DOMAIN}</b></div>
+<div class="foot"><span>${LOGO}${esc(SITE_NAME)}</span><b>${DOMAIN}</b></div>
 </div></div>`;
 }
 
