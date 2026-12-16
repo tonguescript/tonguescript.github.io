@@ -1,5 +1,5 @@
 {
-  "name": "what-language-are-you",
+  "name": "tonguescript",
   "private": true,
   "type": "module",
   "scripts": { "build": "node scripts/build.mjs" },

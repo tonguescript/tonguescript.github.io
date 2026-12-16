@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  // data comes from data.js (ENTRIES, ENTRY_BY_SLUG, LANG_DATA, BASE_URL)
+  // data comes from data.js (ENTRIES, ENTRY_BY_SLUG, LANG_DATA, BASE_URL, SITE_NAME, TAGLINE)
   var entries = ENTRIES, bySlug = ENTRY_BY_SLUG;
   var pinned = document.body.getAttribute("data-entry") || "";
 
@@ -93,7 +93,7 @@
     closeShare(false);
     clearInterval(timer); current = null;
     result.hidden = true; picker.hidden = false;
-    document.title = "What programming language is your language?";
+    document.title = SITE_NAME + ": " + TAGLINE.charAt(0).toLowerCase() + TAGLINE.slice(1);
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     if (restore) {
       if (lastTile && document.body.contains(lastTile) && !lastTile.closest("[hidden]")) lastTile.focus();

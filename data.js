@@ -1,6 +1,8 @@
 /* Single source of truth for the game data. Loaded by the browser as a
    plain script and read by scripts/build.mjs (which evaluates this file). */
-var BASE_URL = "https://giolaga.com/what-language-are-you/";
+var BASE_URL = "https://tonguescript.github.io/";
+var SITE_NAME = "Tonguescript";
+var TAGLINE = "What programming language is your language?";
 var LANG_DATA = [
   { g: "Languages", items: [
     ["German", "Rust", "The compiler yells at you nonstop, but once it compiles, it's perfect", "rs", ["let beer = Maß::new(1);", "// borrow checker: nein"]],

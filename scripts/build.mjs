@@ -10,29 +10,27 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(join(root, f), "utf8");
 
 // One source of truth: data.js is a plain browser script; evaluate it here.
-const { ENTRIES, BASE_URL } = new Function(read("data.js") + "; return { ENTRIES, BASE_URL };")();
+const { ENTRIES, BASE_URL, SITE_NAME, TAGLINE } = new Function(read("data.js") + "; return { ENTRIES, BASE_URL, SITE_NAME, TAGLINE };")();
+const DOMAIN = new URL(BASE_URL).host + new URL(BASE_URL).pathname.replace(/\/$/, ""); // shown in the images
 const entries = ENTRIES.filter((e) => !e.fallback); // the fallback has no page of its own: it shares the home URL
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // ---- entry pages: index.html with its meta block swapped ----
-const home = read("index.html");
+let home = read("index.html");
 const start = home.indexOf("<!-- meta:start -->");
 const end = home.indexOf("<!-- meta:end -->") + "<!-- meta:end -->".length;
 if (start < 0 || end < start) throw new Error("meta markers not found in index.html");
 
-function entryPage(e) {
-  const url = `${BASE_URL}${e.slug}/`;
-  const img = `${BASE_URL}og/${e.slug}.png`;
-  const title = `I speak ${e.human}, so I compile to ${e.lang}`;
-  const desc = e.joke;
-  const alt = `${e.human} compiles to ${e.lang}. ${e.joke}.`;
-  const meta = [
+// the home page meta is generated too, so BASE_URL (data.js) is the only place the address lives
+function metaBlock({ title, ogTitle, desc, url, img, alt }) {
+  return [
     "<!-- meta:start -->",
-    `<title>${esc(e.human)} compiles to ${esc(e.lang)}</title>`,
+    `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(desc)}">`,
     `<meta property="og:type" content="website">`,
-    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:site_name" content="${esc(SITE_NAME)}">`,
+    `<meta property="og:title" content="${esc(ogTitle)}">`,
     `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:image" content="${img}">`,
     `<meta property="og:image:width" content="1200">`,
@@ -41,11 +39,30 @@ function entryPage(e) {
     `<meta property="og:url" content="${url}">`,
     `<link rel="canonical" href="${url}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${esc(title)}">`,
+    `<meta name="twitter:title" content="${esc(ogTitle)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
     `<meta name="twitter:image" content="${img}">`,
     "<!-- meta:end -->",
   ].join("\n");
+}
+const homeMeta = metaBlock({
+  title: `${SITE_NAME}: ${TAGLINE.charAt(0).toLowerCase()}${TAGLINE.slice(1)}`,
+  ogTitle: `${SITE_NAME}: ${TAGLINE}`,
+  desc: "Pick a language and I'll translate it into code.",
+  url: BASE_URL,
+  img: `${BASE_URL}og/default.png`,
+  alt: `${SITE_NAME}. ${TAGLINE} A quiz that translates your spoken language into code.`,
+});
+home = home.slice(0, start) + homeMeta + home.slice(end);
+writeFileSync(join(root, "index.html"), home);
+
+function entryPage(e) {
+  const url = `${BASE_URL}${e.slug}/`;
+  const img = `${BASE_URL}og/${e.slug}.png`;
+  const title = `I speak ${e.human}, so I compile to ${e.lang}`;
+  const desc = e.joke;
+  const alt = `${e.human} compiles to ${e.lang}. ${e.joke}.`;
+  const meta = metaBlock({ title: `${e.human} compiles to ${e.lang} | ${SITE_NAME}`, ogTitle: title, desc, url, img, alt });
   return (home.slice(0, start) + meta + home.slice(end))
     .replace('href="style.css"', 'href="../style.css"')
     .replace('src="data.js"', 'src="../data.js"')
@@ -78,7 +95,8 @@ html,body{margin:0;width:1200px;height:630px;background:var(--cobalt);font-famil
 .foot b{color:var(--ink)}
 /* default image */
 .d{padding:0 0 0 0}
-.dh{position:absolute;left:36px;top:40px;right:36px;color:var(--paper);font-family:var(--display);font-weight:900;font-size:128px;line-height:.98;letter-spacing:-.02em}
+.dh{position:absolute;left:36px;top:40px;right:36px;color:var(--paper);font-family:var(--display);font-weight:900;font-size:190px;line-height:.98;letter-spacing:-.02em}
+.dq{position:absolute;left:40px;top:250px;right:36px;color:var(--paper);font-family:var(--display);font-weight:700;font-size:64px;line-height:1.05}
 .dh .hl{color:var(--paper)}
 .pills{position:absolute;left:36px;right:36px;bottom:92px;display:flex;flex-wrap:wrap;gap:14px}
 .pill{background:var(--paper);color:var(--ink);font-weight:600;font-size:30px;border-radius:999px;padding:8px 26px}
@@ -88,16 +106,16 @@ html,body{margin:0;width:1200px;height:630px;background:var(--cobalt);font-famil
 
 function ogHtml(e) {
   if (!e) {
-    return `<style>${css}</style><div class="dh">What programming language is <span class="hl2">your</span> language?</div>
+    return `<style>${css}</style><div class="dh">${esc(SITE_NAME)}</div><div class="dq">${esc(TAGLINE)}</div>
 <div class="pills"><span class="pill">German</span><span class="pill y">Rust</span><span class="pill">Italian</span><span class="pill y">JavaScript</span><span class="pill">Dutch</span><span class="pill y">Python</span><span class="pill">Klingon</span><span class="pill y">Brainfuck</span></div>
-<div class="dfoot">giolaga.com/what-language-are-you</div>`;
+<div class="dfoot">${DOMAIN}</div>`;
   }
   return `<style>${css}</style><div class="frame"><div class="card" id="card">
 <p class="small">If you speak</p><h2 class="human" id="human">${esc(e.human)}</h2>
 <p class="small compile">you compile to</p>
 <span class="lang" id="lang"><span class="hl">${esc(e.lang)}</span></span>
 <p class="joke" id="joke">${esc(e.joke)}</p>
-<div class="foot"><span>What programming language is your language?</span><b>giolaga.com/what-language-are-you</b></div>
+<div class="foot"><span>${esc(SITE_NAME)}</span><b>${DOMAIN}</b></div>
 </div></div>`;
 }
 

@@ -38,6 +38,7 @@ h1 {
   max-width: 14em;
 }
 .sub { font-size: 1.125rem; margin: 0 0 1.75rem; max-width: 36em; }
+.sub.tagline { font-weight: 700; margin-bottom: .4rem; }
 
 /* search */
 .search { display: block; margin-bottom: 2rem; }
