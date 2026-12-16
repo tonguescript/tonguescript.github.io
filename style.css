@@ -128,7 +128,7 @@ h1:hover .logo .tongue, .brand:hover .logo .tongue { animation: wiggle .5s ease-
   line-height: 1.05;
   letter-spacing: -0.01em;
 }
-.card h2:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; }
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
 .compile { margin: 1.1rem 0 .2rem; }
 .lang {
   display: block;
