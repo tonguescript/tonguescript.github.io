@@ -117,7 +117,7 @@ h1:hover .logo .tongue, .brand:hover .logo .tongue { animation: wiggle .5s ease-
   display: flex;
   flex-direction: column;
 }
-@media (min-width: 720px) { .card { aspect-ratio: 1 / 1.05; } }
+@media (min-width: 720px) { .card { aspect-ratio: auto; } }
 .card:focus { outline: none; }
 .card .small { margin: 0; font-size: .9375rem; color: var(--muted); }
 .card h2 {

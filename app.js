@@ -237,9 +237,8 @@
       var via = makeRow("Share via\u2026", SHARE_ICON);
       via.dataset.provider = "via";
       via.addEventListener("click", function () {
-        navigator.share({ title: "Tonguescript", text: t, url: u }).then(function () { closeShare(false); }, function (err) {
-          if (err && err.name === "AbortError") return;
-        });
+        var f = shareFile, ret = sharePayload(current, f, true);
+        ret.then(function () { closeShare(false); }, function () {});
       });
       top.appendChild(via);
     }
@@ -290,18 +289,39 @@
     shareBtn.setAttribute("aria-expanded", "false");
     if (focusBtn) shareBtn.focus();
   }
+  // touch = coarse pointer or no hover; decided by media queries, never by user agent
+  function isTouch() {
+    return window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(hover: none)").matches;
+  }
+  // native share with the image. Payload: files + text (url inside the text, a separate url field makes apps drop the file).
+  // Resolves true when shared or cancelled, false when unavailable/failed (caller falls back to the panel).
+  function nativeShare(e, file) {
+    if (!navigator.share) return Promise.resolve(false);
+    var text = shareText(e) + " " + shareUrl(e), data = null;
+    try {
+      if (file && navigator.canShare) {
+        if (navigator.canShare({ files: [file], text: text })) data = { files: [file], text: text };
+        else if (navigator.canShare({ files: [file] })) data = { files: [file] };
+      }
+      if (!data) return Promise.resolve(false);
+      return Promise.resolve(navigator.share(data)).then(function () { return true; }, function (err) {
+        return !!(err && err.name === "AbortError");
+      });
+    } catch (err) { return Promise.resolve(false); }
+  }
+  // used by "Share via...": native sheet with the image, text-only fallback when the image is not available
+  function sharePayload(e, file, fromPanel) {
+    return nativeShare(e, file).then(function (ok) {
+      if (ok || !fromPanel || !navigator.share) return ok;
+      return navigator.share({ title: "Tonguescript", text: shareText(e), url: shareUrl(e) }).then(function () { return true; }, function () { return true; });
+    });
+  }
   shareBtn.addEventListener("click", function () {
     if (panelOpen()) { closeShare(true); return; }
-    var e = current, file = shareFile;
-    // phones: the system share sheet with the image, straight away. Anything else: our panel.
-    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      var ret;
-      try { ret = navigator.share({ files: [file], text: shareText(e), url: shareUrl(e) }); } catch (err) { openShare(); return; }
-      Promise.resolve(ret).catch(function (err) {
-        if (err && err.name === "AbortError") return;
-        if (current === e) openShare();
-      });
-    } else openShare();
+    var e = current;
+    // desktop: always our panel. Touch: the system share sheet with the image straight away, panel as fallback.
+    if (!isTouch()) { openShare(); return; }
+    nativeShare(e, shareFile).then(function (ok) { if (!ok && current === e) openShare(); });
   });
   backdrop.addEventListener("click", function () { closeShare(true); });
   window.addEventListener("resize", function () { closeShare(false); });
