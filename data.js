@@ -45,3 +45,18 @@ LANG_DATA.forEach(function (grp) {
     ENTRIES.push(e); ENTRY_BY_SLUG[e.slug] = e;
   });
 });
+
+// ---- shared helpers (browser and build) ----
+var CODE_KW = /\b(let|const|val|if|raise|puts|unless|class|public|private|go|def|defun|print|echo|DISPLAY|STOP|RUN|summary|module|string|int|implicit|times)\b/g;
+function escHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+// the code sample as HTML (line numbers + keyword highlight); same output in the page, the prerendered pages and the share image
+function codeHtml(e) {
+  return e.code.map(function (l, i) {
+    return '<span class="ln">' + (i + 1) + '</span>' + escHtml(l).replace(CODE_KW, '<span class="kw">$1</span>');
+  }).join("\n");
+}
+function fileName(e) { return e.slug.replace(/-/g, "_").slice(0, 18) + "." + e.ext; }
+// the sentence under which a result is announced (page <h1>, screen readers)
+function entryHeading(e) { return e.fallback ? "Your language compiles to " + e.lang : e.human + " compiles to " + e.lang; }
+// name of the share image of an entry (the fallback uses the generic card)
+function shareSlug(e) { return e.fallback ? "default" : e.slug; }

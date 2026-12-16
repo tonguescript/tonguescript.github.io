@@ -28,7 +28,7 @@ body {
 :focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
 .on-paper :focus-visible, .card :focus-visible, .card:focus-visible { outline-color: var(--cobalt); }
 
-h1 {
+h1, .brand {
   font-family: var(--display);
   font-weight: 900;
   font-size: clamp(2.4rem, 9vw, 4.2rem);
@@ -40,9 +40,9 @@ h1 {
   align-items: center;
   gap: .22em;
 }
-h1 .logo { flex: none; width: .82em; height: .82em; overflow: visible; }
-h1 .logo .tongue { transform-box: fill-box; transform-origin: 50% 0; }
-h1:hover .logo .tongue { animation: wiggle .5s ease-in-out 2; }
+h1 .logo, .brand .logo { flex: none; width: .82em; height: .82em; overflow: visible; }
+h1 .logo .tongue, .brand .logo .tongue { transform-box: fill-box; transform-origin: 50% 0; }
+h1:hover .logo .tongue, .brand:hover .logo .tongue { animation: wiggle .5s ease-in-out 2; }
 @keyframes wiggle {
   0%, 100% { transform: rotate(0) translateY(0); }
   25% { transform: rotate(-9deg) translateY(1px); }
@@ -185,6 +185,7 @@ h1:hover .logo .tongue { animation: wiggle .5s ease-in-out 2; }
   border-color: var(--ink);
 }
 .btn.second { background: transparent; color: var(--paper); border-color: var(--paper); }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .btn:hover { background: var(--paper); }
 .btn.second:hover { background: var(--paper); color: var(--ink); }
 #copied { font-weight: 600; }
@@ -265,3 +266,18 @@ h1:hover .logo .tongue { animation: wiggle .5s ease-in-out 2; }
   .caret { display: none; }
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* all languages (crawlable list on the home page) */
+.all { margin-top: 3rem; padding-top: 1rem; border-top: 3px solid var(--paper); }
+.all h2 { font-family: var(--display); font-weight: 800; font-size: 1.25rem; letter-spacing: -0.01em; margin: 0 0 .5rem; }
+.all p { margin: 0 0 .4rem; font-size: .9375rem; max-width: 40em; }
+.alllist { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin: .9rem 0 0; padding: 0; list-style: none; font-size: .9375rem; }
+.alllist a { display: inline-block; padding: .35rem 0; color: var(--paper); text-underline-offset: 3px; }
+.alllist a:hover { color: var(--signal); }
+
+/* 404 */
+.lost .brand { font-size: clamp(1.6rem, 6vw, 2.4rem); margin-bottom: 1.5rem; }
+.bigcode { margin: 0; font-family: var(--display); font-weight: 900; font-size: clamp(6rem, 34vw, 13rem); line-height: .9; letter-spacing: -0.035em; }
+.lost-title { font-weight: 800; font-size: clamp(1.6rem, 6.5vw, 2.6rem); margin: 1rem 0 1.5rem; display: block; max-width: 18em; }
+.lost .code { max-width: 32rem; }
+.lost .actions { margin-top: 1.5rem; }

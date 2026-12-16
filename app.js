@@ -46,9 +46,6 @@
   }
   q.addEventListener("input", filter);
 
-  var KW = /\b(let|const|val|if|raise|puts|unless|class|public|private|go|def|defun|print|echo|DISPLAY|STOP|RUN|summary|module|string|int|implicit|times)\b/g;
-  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-
   function fit() {
     var el = $("r-lang"), wrap = $("r-lang-wrap"), card = $("card");
     wrap.style.fontSize = "";
@@ -58,24 +55,24 @@
     while (el.parentNode.getBoundingClientRect().width > avail && size > 24 && guard++ < 60) { size -= 2; wrap.style.fontSize = size + "px"; }
   }
 
-  function show(e, push) {
+  function show(e, push, hydrate) {
     current = e;
     clearInterval(timer);
+    $("r-h1").textContent = entryHeading(e);
     $("r-human").textContent = e.human;
     $("r-lang-sr").textContent = e.lang;
     $("r-joke").textContent = e.joke;
-    $("r-file").textContent = e.slug.replace(/-/g, "_").slice(0, 18) + "." + e.ext;
-    $("r-code").innerHTML = e.code.map(function (l, i) {
-      return '<span class="ln">' + (i + 1) + '</span>' + esc(l).replace(KW, '<span class="kw">$1</span>');
-    }).join("\n");
+    $("r-file").textContent = fileName(e);
+    $("r-code").innerHTML = codeHtml(e);
     picker.hidden = true; result.hidden = false;
     if (!pinned) document.title = e.human + " compiles to " + e.lang;
     if (push && location.hash !== "#" + e.slug) history.replaceState(null, "", "#" + e.slug);
     $("copied").textContent = "";
     closeShare(false);
+    preloadShare(e);
     fit();
     var name = e.lang, span = $("r-lang"), caret = $("r-caret");
-    if (reduce.matches) { span.textContent = name; caret.hidden = true; }
+    if (reduce.matches || hydrate) { span.textContent = name; caret.hidden = true; }
     else {
       caret.hidden = false; span.textContent = "";
       var i = 0, step = Math.max(40, Math.min(70, 600 / name.length));
@@ -91,7 +88,7 @@
   function hide(restore) {
     if (pinned) { location.href = "../"; return; }
     closeShare(false);
-    clearInterval(timer); current = null;
+    clearInterval(timer); current = null; shareFile = shareBlobPromise = null;
     result.hidden = true; picker.hidden = false;
     document.title = SITE_NAME + ": " + TAGLINE.charAt(0).toLowerCase() + TAGLINE.slice(1);
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
@@ -113,6 +110,23 @@
     return e.fallback
       ? "My language isn't on the list, so I compile to HTML. What about you?"
       : "I speak " + e.human + ", so I compile to " + e.lang + ". What about you?";
+  }
+  // share image: loaded when the card opens (never at click time, so the click keeps its user gesture on iOS)
+  var shareFile = null, shareBlobPromise = null;
+  function shareImgPath(e) { return "/share/" + shareSlug(e) + ".png"; }
+  function shareImgName(e) { return "tonguescript-" + shareSlug(e) + ".png"; }
+  function preloadShare(e) {
+    shareFile = shareBlobPromise = null;
+    if (!window.fetch || !window.File) return;
+    var p = fetch(shareImgPath(e)).then(function (r) {
+      if (!r.ok) throw new Error("share image " + r.status);
+      return r.blob();
+    });
+    shareBlobPromise = p;
+    p.then(function (blob) {
+      if (current !== e) return;
+      shareFile = new File([blob], shareImgName(e), { type: "image/png" });
+    }, function () { if (current === e) shareBlobPromise = null; });
   }
   function svg(inner) { return '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">' + inner + "</svg>"; }
   var INK = "#14161F";
@@ -139,6 +153,8 @@
     { id: "copy", label: "Copy link", copy: true, kind: "row", icon: svg('<g fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.700 0l3.500-3.500a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3.500 3.500a4 4 0 0 0 5.700 5.700l1-1"/></g>'),
       buildHref: function () { return ""; } }
   ];
+  var IMG_ICON = svg('<g fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="4.500" width="17" height="15" rx="1.500"/><circle cx="9" cy="10" r="1.800"/><path d="M4 18l5-4.500 3.500 3 3-2.500 4.500 4"/></g>');
+  var DOWNLOAD_ICON = svg('<g fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 19.500h14"/></g>');
   var SHARE_ICON = svg('<g fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M5 13v6h14v-6"/></g>');
 
   var shareBtn = $("share"), panel = $("share-panel"), backdrop = $("share-backdrop");
@@ -172,12 +188,16 @@
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(url).catch(fallback);
     return fallback();
   }
-  function flashCopied(item, msg, ok) {
+  function copyImage() {
+    var p = shareBlobPromise || fetch(shareImgPath(current)).then(function (r) { if (!r.ok) throw new Error("share image " + r.status); return r.blob(); });
+    return navigator.clipboard.write([new ClipboardItem({ "image/png": p })]);
+  }
+  function flashCopied(item, msg, ok, live) {
     var lb = item.querySelector(".sharelabel");
     clearTimeout(copyTimer);
     if (!copyLabel) copyLabel = lb.textContent;
     lb.textContent = msg; item.classList.toggle("done", ok);
-    $("copied").textContent = ok ? "Copied!" : "Copy failed";
+    $("copied").textContent = live || (ok ? "Copied!" : "Copy failed");
     copyTimer = setTimeout(function () {
       lb.textContent = copyLabel; copyLabel = null; item.classList.remove("done"); $("copied").textContent = "";
     }, 2000);
@@ -198,6 +218,21 @@
     var bottom = document.createElement("div"); bottom.className = "sharebottom";
     var grab = document.createElement("span"); grab.className = "grab"; grab.setAttribute("aria-hidden", "true");
     panel.appendChild(grab); panel.appendChild(top); panel.appendChild(grid); panel.appendChild(bottom);
+    var canCopyImg = !!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+    if (canCopyImg) {
+      var ci = makeRow("Copy image", IMG_ICON);
+      ci.dataset.provider = "copy-image";
+      ci.addEventListener("click", function () {
+        copyImage().then(function () { flashCopied(ci, "Image copied!", true, "Image copied!"); },
+          function () { flashCopied(ci, "Copy failed", false, "Could not copy the image. Try Download image."); });
+      });
+      top.appendChild(ci);
+    }
+    var dl = makeItem("a", "Download image", DOWNLOAD_ICON);
+    dl.classList.add("row");
+    dl.href = shareImgPath(current); dl.setAttribute("download", shareImgName(current));
+    dl.dataset.provider = "download-image";
+    top.appendChild(dl);
     if (navigator.share) {
       var via = makeRow("Share via\u2026", SHARE_ICON);
       via.dataset.provider = "via";
@@ -255,7 +290,19 @@
     shareBtn.setAttribute("aria-expanded", "false");
     if (focusBtn) shareBtn.focus();
   }
-  shareBtn.addEventListener("click", function () { if (panelOpen()) closeShare(true); else openShare(); });
+  shareBtn.addEventListener("click", function () {
+    if (panelOpen()) { closeShare(true); return; }
+    var e = current, file = shareFile;
+    // phones: the system share sheet with the image, straight away. Anything else: our panel.
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      var ret;
+      try { ret = navigator.share({ files: [file], text: shareText(e), url: shareUrl(e) }); } catch (err) { openShare(); return; }
+      Promise.resolve(ret).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        if (current === e) openShare();
+      });
+    } else openShare();
+  });
   backdrop.addEventListener("click", function () { closeShare(true); });
   window.addEventListener("resize", function () { closeShare(false); });
   panel.addEventListener("keydown", function (ev) {
@@ -279,5 +326,5 @@
   }
   window.addEventListener("hashchange", route);
   window.addEventListener("resize", function () { if (current) fit(); });
-  if (pinned && bySlug[pinned]) show(bySlug[pinned], false); else route();
+  if (pinned && bySlug[pinned]) show(bySlug[pinned], false, true); else route();
 })();
