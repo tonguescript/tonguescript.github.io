@@ -10,6 +10,6 @@
 
 ---
 
-Wrong pairing? Open an issue. Missing language? Edit `data.js`, run `npm run build`, open a PR.
+Wrong pairing? Missing language? Open an issue.
 
 by [Giovanni Laganà](https://giolaga.com)
