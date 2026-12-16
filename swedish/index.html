@@ -20,7 +20,6 @@
 <meta name="twitter:title" content="I speak Swedish, so I compile to Erlang">
 <meta name="twitter:description" content="Created by Ericsson, a Swedish company">
 <meta name="twitter:image" content="https://tonguescript.github.io/og/swedish.png">
-<!-- meta:end -->"https://tonguescript.github.io/og/default.png">
 <!-- meta:end -->
 <link rel="stylesheet" href="../style.css">
 </head>
@@ -61,15 +60,11 @@
   </article>
   <div class="actions">
     <button type="button" class="btn" id="retry">Try again</button>
-    <button type="button" class="btn second" id="copy">Copy link</button>
-    <button type="button" class="btn second" id="share" aria-expanded="false" aria-controls="share-row">Share</button>
-    <span id="copied" role="status"></span>
+    <button type="button" class="btn second" id="share" aria-haspopup="dialog" aria-expanded="false" aria-controls="share-panel">Share</button>
+    <span class="sr" id="copied" aria-live="polite"></span>
   </div>
-  <div class="sharelinks" id="share-row" hidden>
-    <a class="btn" id="share-li" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-    <a class="btn" id="share-wa" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-    <a class="btn" id="share-x" target="_blank" rel="noopener noreferrer">X</a>
-  </div>
+  <div class="sharebackdrop" id="share-backdrop" hidden></div>
+  <div class="sharepanel" id="share-panel" role="dialog" aria-label="Share" hidden></div>
 </main>
 
 <script src="../data.js"></script>
