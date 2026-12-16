@@ -136,7 +136,7 @@
       buildHref: function (t, u) { return "https://www.threads.net/intent/post?text=" + enc(t) + "%20" + enc(u); } },
     { id: "email", label: "Email", mail: true, icon: svg('<rect x="3" y="5.500" width="18" height="13" rx="1.500" fill="none" stroke="' + INK + '" stroke-width="2"/><path d="M3.500 7l8.500 6.500L20.500 7" fill="none" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>'),
       buildHref: function (t, u) { return "mailto:?subject=Tonguescript&body=" + enc(t) + "%20" + enc(u); } },
-    { id: "copy", label: "Copy link", copy: true, icon: svg('<g fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.700 0l3.500-3.500a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3.500 3.500a4 4 0 0 0 5.700 5.700l1-1"/></g>'),
+    { id: "copy", label: "Copy link", copy: true, kind: "row", icon: svg('<g fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.700 0l3.500-3.500a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3.500 3.500a4 4 0 0 0 5.700 5.700l1-1"/></g>'),
       buildHref: function () { return ""; } }
   ];
   var SHARE_ICON = svg('<g fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M5 13v6h14v-6"/></g>');
@@ -183,24 +183,35 @@
     }, 2000);
   }
 
+  function makeRow(label, icon, sub) {
+    var el = makeItem("button", label, icon);
+    el.classList.add("row");
+    if (sub) { var s = document.createElement("span"); s.className = "sharesub"; s.textContent = sub; el.appendChild(s); }
+    return el;
+  }
   function renderShare() {
     var u = shareUrl(current), t = shareText(current);
     panel.textContent = "";
     copyLabel = null; clearTimeout(copyTimer);
+    var top = document.createElement("div"); top.className = "sharetop";
+    var grid = document.createElement("div"); grid.className = "sharegrid";
+    var bottom = document.createElement("div"); bottom.className = "sharebottom";
+    var grab = document.createElement("span"); grab.className = "grab"; grab.setAttribute("aria-hidden", "true");
+    panel.appendChild(grab); panel.appendChild(top); panel.appendChild(grid); panel.appendChild(bottom);
     if (navigator.share) {
-      var via = makeItem("button", "Share via…", SHARE_ICON);
-      via.classList.add("via");
+      var via = makeRow("Share via\u2026", SHARE_ICON);
+      via.dataset.provider = "via";
       via.addEventListener("click", function () {
         navigator.share({ title: "Tonguescript", text: t, url: u }).then(function () { closeShare(false); }, function (err) {
           if (err && err.name === "AbortError") return;
         });
       });
-      panel.appendChild(via);
+      top.appendChild(via);
     }
     PROVIDERS.forEach(function (p) {
       var el;
       if (p.copy) {
-        el = makeItem("button", p.label, p.icon);
+        el = makeRow(p.label, p.icon, u.replace(/^https?:\/\//, ""));
         el.addEventListener("click", function () {
           copyText(u).then(function () { flashCopied(el, "Copied!", true); }, function () { flashCopied(el, "Copy failed", false); });
         });
@@ -211,7 +222,7 @@
         el.addEventListener("click", function () { if (!p.mail) closeShare(false); });
       }
       el.dataset.provider = p.id;
-      panel.appendChild(el);
+      (p.kind === "row" ? bottom : grid).appendChild(el);
     });
   }
 

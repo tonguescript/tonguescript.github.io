@@ -185,9 +185,8 @@ h1 {
   position: fixed;
   z-index: 21;
   width: min(22rem, calc(100vw - 16px));
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: .25rem;
+  display: flex;
+  flex-direction: column;
   padding: .5rem;
   background: var(--paper);
   color: var(--ink);
@@ -221,7 +220,14 @@ h1 {
 .shareitem:hover, .shareitem:focus-visible { background: var(--signal); }
 .shareitem:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -5px; }
 .shareitem.done { background: var(--signal); border-color: var(--ink); }
-.shareitem.via { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: .75rem; min-height: 52px; padding: .5rem .75rem; border-bottom-color: var(--ink); margin-bottom: .25rem; }
+.sharegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; }
+.sharetop:not(:empty) { padding-bottom: .25rem; margin-bottom: .25rem; border-bottom: 2px solid var(--ink); }
+.sharebottom { padding-top: .25rem; margin-top: .25rem; border-top: 2px solid var(--ink); }
+.shareitem.row { width: 100%; flex-direction: row; justify-content: flex-start; gap: .75rem; min-height: 52px; padding: .5rem .75rem; text-align: left; }
+.sharesub { margin-left: auto; min-width: 0; padding-left: .5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; font-weight: 500; color: var(--muted); }
+.shareitem.done .sharesub { color: var(--ink); }
+.shareitem.row .sharelabel { white-space: nowrap; }
+.grab { display: none; }
 .shareicon { display: inline-flex; width: 28px; height: 28px; }
 .shareicon svg { display: block; }
 .sharelabel { overflow-wrap: anywhere; }
@@ -240,6 +246,7 @@ h1 {
     max-height: 85vh;
     overflow-y: auto;
   }
+  .grab { display: block; align-self: center; width: 40px; height: 4px; margin: -.25rem 0 .75rem; background: var(--ink); opacity: .35; flex: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
