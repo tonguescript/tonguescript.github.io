@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What programming language is your language?</title>
+<meta name="claude:search" content="A silly one-page quiz game: pick a spoken language and get the programming language it matches, with a joke and a tiny code snippet on a shareable card. Cobalt blue background, paper-white card, bold type and a yellow highlight. A lighthearted programmer humour toy, similar to a personality quiz.">
+<meta name="description" content="Pick a language and I'll translate it into code.">
+<style>
+:root {
+  --cobalt: #2340D9;
+  --paper: #F2F4F8;
+  --ink: #14161F;
+  --signal: #FFD23F;
+  --muted: #5A6072;
+  --code-bg: #1A1F36;
+  --code-fg: #E6E9F2;
+  --code-dim: #A9B0C8;
+  --display: "Avenir Next Condensed", "Helvetica Neue", "Arial Narrow", system-ui, sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--cobalt); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cobalt);
+  color: var(--paper);
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+.on-paper :focus-visible, .card :focus-visible, .card:focus-visible { outline-color: var(--cobalt); }
+
+h1 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2.4rem, 9vw, 4.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  margin: 0 0 1rem;
+  max-width: 14em;
+}
+.sub { font-size: 1.125rem; margin: 0 0 1.75rem; max-width: 36em; }
+
+/* search */
+.search { display: block; margin-bottom: 2rem; }
+.search span { display: block; font-weight: 600; margin-bottom: .4rem; }
+.search input {
+  width: 100%;
+  font: inherit;
+  font-size: 1.125rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  padding: .7rem .9rem;
+}
+.search input:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+
+/* groups */
+.group { margin-bottom: 2rem; }
+.group h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.75rem;
+  letter-spacing: -0.01em;
+  margin: 0 0 .75rem;
+  padding-bottom: .4rem;
+  border-bottom: 3px solid var(--paper);
+}
+.tiles { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0; list-style: none; }
+.tile {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--paper);
+  border-radius: 999px;
+  padding: .55rem 1.05rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.tile:hover { background: var(--signal); border-color: var(--signal); }
+.tile.fallback { background: transparent; color: var(--paper); border: 2px dashed var(--paper); }
+.tile.fallback:hover { background: var(--paper); color: var(--ink); border-style: dashed; border-color: var(--paper); }
+.nomatch {
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  padding: 1rem 1.1rem;
+  margin: 0 0 2rem;
+}
+.nomatch p { margin: 0 0 .8rem; }
+.nomatch .tile { background: transparent; color: var(--ink); border: 2px dashed var(--ink); }
+.nomatch .tile:hover { background: var(--signal); border-color: var(--ink); }
+.nomatch .tile:focus-visible { outline-color: var(--cobalt); }
+
+/* result view */
+.result { max-width: 600px; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
+.card {
+  container-type: inline-size;
+  background: var(--paper);
+  color: var(--ink);
+  border: 6px solid var(--ink);
+  padding: clamp(1rem, 5cqi, 1.75rem);
+  aspect-ratio: 4 / 5;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 720px) { .card { aspect-ratio: 1 / 1.05; } }
+.card:focus { outline: none; }
+.card .small { margin: 0; font-size: .9375rem; color: var(--muted); }
+.card h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2rem, 11cqi, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.card h2:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; }
+.compile { margin: 1.1rem 0 .2rem; }
+.lang {
+  display: block;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2.5rem, 26cqi, 10rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  min-height: 1.05em;
+}
+.lang .hl {
+  background: linear-gradient(transparent 68%, var(--signal) 68%, var(--signal) 92%, transparent 92%);
+  padding-right: .06em;
+}
+.caret {
+  display: inline-block;
+  width: .07em;
+  height: .82em;
+  margin-left: .04em;
+  background: var(--ink);
+  vertical-align: -0.05em;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.joke { margin: .75rem 0 1rem; font-size: 1.0625rem; line-height: 1.4; max-width: 34em; }
+.code {
+  margin-top: auto;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font-family: var(--mono);
+  font-size: .875rem;
+  line-height: 1.55;
+  overflow: hidden;
+}
+.code .bar { color: var(--code-dim); padding: .35rem .75rem; border-bottom: 1px solid #343A5C; }
+.code pre { margin: 0; padding: .6rem .6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code .ln { display: inline-block; width: 1.3em; color: var(--code-dim); user-select: none; }
+.code .kw { color: var(--signal); }
+.credit { margin: 1rem 0 0; font-size: .875rem; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; align-items: center; }
+.btn {
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  min-height: 44px;
+  padding: .6rem 1.3rem;
+  border: 3px solid var(--paper);
+  border-radius: 0;
+  cursor: pointer;
+  background: var(--signal);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.btn.second { background: transparent; color: var(--paper); border-color: var(--paper); }
+.btn:hover { background: var(--paper); }
+.btn.second:hover { background: var(--paper); color: var(--ink); }
+#copied { font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .caret { display: none; }
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap" id="picker">
+  <header>
+    <h1>What programming language is your language?</h1>
+    <p class="sub">Pick a language and I'll translate it into code.</p>
+  </header>
+  <label class="search">
+    <span>Search a language</span>
+    <input type="search" id="q" autocomplete="off" spellcheck="false">
+  </label>
+  <div id="groups"></div>
+  <div class="nomatch" id="nomatch" hidden>
+    <p>No match. Try another spelling, or:</p>
+    <button type="button" class="tile" data-slug="my-language-isnt-here">My language isn't here</button>
+  </div>
+  <p class="sr" id="status" aria-live="polite"></p>
+</div>
+
+<main class="result" id="result" hidden>
+  <article class="card" id="card" aria-labelledby="r-human">
+    <p class="small">If you speak</p>
+    <h2 id="r-human" tabindex="-1"></h2>
+    <p class="small compile">you compile to</p>
+    <span class="lang" id="r-lang-wrap">
+      <span class="sr" id="r-lang-sr"></span>
+      <span aria-hidden="true"><span class="hl" id="r-lang"></span><span class="caret" id="r-caret"></span></span>
+    </span>
+    <p class="joke" id="r-joke"></p>
+    <div class="code" aria-label="Code sample">
+      <div class="bar" id="r-file"></div>
+      <pre id="r-code"></pre>
+    </div>
+    <p class="credit">a silly game by Giovanni Laganà</p>
+  </article>
+  <div class="actions">
+    <button type="button" class="btn" id="retry">Try again</button>
+    <button type="button" class="btn second" id="copy">Copy link</button>
+    <span id="copied" role="status"></span>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var DATA = [
+    { g: "Languages", items: [
+      ["German", "Rust", "The compiler yells at you nonstop, but once it compiles, it's perfect", "rs", ["let beer = Maß::new(1);", "// borrow checker: nein"]],
+      ["Italian", "JavaScript", "Expressive, full of exceptions, works even when it shouldn't", "js", ["let n = \"1\" + 1; // \"11\"", "console.log(n - 1); // 10"]],
+      ["English", "Java", "Write once, run anywhere: everyone speaks it, nobody spells it right", "java", ["// though, through, tough", "// all compile differently"]],
+      ["Dutch", "Python", "Invented by a Dutchman. Looks easy until you misplace a space", "py", ["if wrong_space:", "  raise IndentationError"]],
+      ["French", "Ruby", "Elegant, lovely to read, a bit snobbish", "rb", ["3.times { puts \"Oh là là\" }", "puts \"Non.\" unless snob?"]],
+      ["Japanese", "C++", "Three alphabets, three paradigms, politeness levels like private/protected", "cpp", ["class Keigo : Polite {", "private: bool tameguchi;", "};"]],
+      ["Russian", "C", "No articles, no frills, you manage your own memory", "c", ["char *slovo = malloc(5);", "/* free() is on you */"]],
+      ["Chinese", "APL", "One symbol for an entire concept", "apl", ["+/⍳100", "⍝ the sum, in 6 characters"]],
+      ["Finnish", "Lisp", "15 grammatical cases, endless parentheses", "lisp", ["(defun cases () 15)", "(print (cases (cases)))"]],
+      ["Latin", "COBOL", "A dead language that still runs the banks", "cob", ["DISPLAY \"HELLO, BANK\".", "STOP RUN."]],
+      ["Esperanto", "Haskell", "Designed to be perfect, spoken by about twelve people", "hs", ["speakers :: Int", "speakers = 12"]],
+      ["Spanish", "Go", "Direct, fast, half the world speaks it", "go", ["go hablar()", "go hablarMasRapido()"]],
+      ["Portuguese", "Lua", "Lua really was born in Brazil", "lua", ["print(\"Olá, world\")", "-- PUC-Rio, 1993"]],
+      ["Korean", "Kotlin", "An alphabet designed to be logical, like Kotlin was designed to fix Java", "kt", ["val hangul = \"logical\"", "// less boilerplate than Java"]],
+      ["Turkish", "Elixir", "Suffix after suffix, like a |> pipe", "ex", ["\"ev\" |> ler |> im |> den"]],
+      ["Arabic", "Forth", "Reads backwards, with iron logic", "fs", [": RIGHT-TO-LEFT ( -- ) ;", "1 2 + .  \\ 3, backwards"]],
+      ["Swedish", "Erlang", "Created by Ericsson, a Swedish company", "erl", ["-module(ericsson).", "fika() -> ok."]],
+      ["Danish", "PHP", "Invented by a Dane, and nobody admits to using it", "php", ["<?php", "echo \"me? never used PHP\";"]],
+      ["Hungarian", "C#", "Microsoft's \"Hungarian notation\" is named after it", "cs", ["string szName = \"Mario\";", "int iAge = 42;"]],
+      ["Polish", "Scala", "Powerful, but the grammar wears you out", "scala", ["val grammar: Complex =", "  implicit exhaustion"]],
+      ["Greek", "R", "Greek letters everywhere, only statisticians get it", "R", ["alpha <- 0.05", "summary(beta) # p < α"]]
+    ]},
+    { g: "Bonus", items: [
+      ["Klingon", "Brainfuck", "Eight symbols, zero mercy. Qapla'!", "bf", ["++++++++[>++++<-]>.", "# Qapla'"]],
+      ["My language isn't here", "HTML", "Not really a programming language, but we tried", "html", ["<language>mine</language>"], true]
+    ]}
+  ];
+
+  function slugify(s) {
+    return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  var entries = [], bySlug = {};
+  DATA.forEach(function (grp) {
+    grp.items.forEach(function (it) {
+      var e = { group: grp.g, human: it[0], lang: it[1], joke: it[2], ext: it[3], code: it[4], fallback: !!it[5], slug: slugify(it[0]) };
+      entries.push(e); bySlug[e.slug] = e;
+    });
+  });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var picker = $("picker"), result = $("result"), groupsEl = $("groups"), q = $("q");
+  var nomatch = $("nomatch"), statusEl = $("status");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var lastTile = null, timer = null, current = null;
+
+  // build picker
+  var groupEls = [];
+  DATA.forEach(function (grp) {
+    var sec = document.createElement("section");
+    sec.className = "group";
+    var h = document.createElement("h2"); h.textContent = grp.g; sec.appendChild(h);
+    var ul = document.createElement("ul"); ul.className = "tiles";
+    var btns = [];
+    entries.filter(function (e) { return e.group === grp.g; }).forEach(function (e) {
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "tile" + (e.fallback ? " fallback" : "");
+      b.textContent = e.human; b.dataset.slug = e.slug;
+      li.appendChild(b); ul.appendChild(li); btns.push({ li: li, e: e });
+    });
+    sec.appendChild(ul); groupsEl.appendChild(sec);
+    groupEls.push({ sec: sec, btns: btns });
+  });
+
+  function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function filter() {
+    var t = norm(q.value.trim()), total = 0;
+    groupEls.forEach(function (g) {
+      var n = 0;
+      g.btns.forEach(function (x) {
+        var show = !t || norm(x.e.human).indexOf(t) !== -1;
+        x.li.hidden = !show; if (show) n++;
+      });
+      g.sec.hidden = n === 0; total += n;
+    });
+    nomatch.hidden = total !== 0;
+    statusEl.textContent = total === 0 ? "No language found." : total + (total === 1 ? " language found." : " languages found.");
+  }
+  q.addEventListener("input", filter);
+
+  var KW = /\b(let|const|val|if|raise|puts|unless|class|public|private|go|def|defun|print|echo|DISPLAY|STOP|RUN|summary|module|string|int|implicit|times)\b/g;
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  function fit() {
+    var el = $("r-lang"), wrap = $("r-lang-wrap"), card = $("card");
+    wrap.style.fontSize = "";
+    var avail = card.clientWidth - parseFloat(getComputedStyle(card).paddingLeft) * 2 - parseFloat(getComputedStyle(card).borderLeftWidth) * 2;
+    var size = parseFloat(getComputedStyle(wrap).fontSize), guard = 0;
+    el.textContent = current.lang;
+    while (el.parentNode.getBoundingClientRect().width > avail && size > 24 && guard++ < 60) { size -= 2; wrap.style.fontSize = size + "px"; }
+  }
+
+  function show(e, push) {
+    current = e;
+    clearInterval(timer);
+    $("r-human").textContent = e.human;
+    $("r-lang-sr").textContent = e.lang;
+    $("r-joke").textContent = e.joke;
+    $("r-file").textContent = e.slug.replace(/-/g, "_").slice(0, 18) + "." + e.ext;
+    $("r-code").innerHTML = e.code.map(function (l, i) {
+      return '<span class="ln">' + (i + 1) + '</span>' + esc(l).replace(KW, '<span class="kw">$1</span>');
+    }).join("\n");
+    picker.hidden = true; result.hidden = false;
+    document.title = e.human + " compiles to " + e.lang;
+    if (push && location.hash !== "#" + e.slug) history.replaceState(null, "", "#" + e.slug);
+    $("copied").textContent = "";
+    fit();
+    var name = e.lang, span = $("r-lang"), caret = $("r-caret");
+    if (reduce.matches) { span.textContent = name; caret.hidden = true; }
+    else {
+      caret.hidden = false; span.textContent = "";
+      var i = 0, step = Math.max(40, Math.min(70, 600 / name.length));
+      timer = setInterval(function () {
+        i++; span.textContent = name.slice(0, i);
+        if (i >= name.length) clearInterval(timer);
+      }, step);
+    }
+    $("r-human").focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  function hide(restore) {
+    clearInterval(timer); current = null;
+    result.hidden = true; picker.hidden = false;
+    document.title = "What programming language is your language?";
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    if (restore) {
+      if (lastTile && document.body.contains(lastTile) && !lastTile.closest("[hidden]")) lastTile.focus();
+      else q.focus();
+    }
+  }
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest(".tile");
+    if (!b) return;
+    lastTile = b; show(bySlug[b.dataset.slug], true);
+  });
+  $("retry").addEventListener("click", function () { hide(true); });
+  $("copy").addEventListener("click", function () {
+    var url = location.href, out = $("copied");
+    try {
+      navigator.clipboard.writeText(url).then(function () { out.textContent = "Link copied"; },
+        function () { out.textContent = "Copy failed: copy the address from the browser bar."; });
+    } catch (err) { out.textContent = "Copy failed: copy the address from the browser bar."; }
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && !result.hidden) hide(true);
+  });
+  function route() {
+    var s = decodeURIComponent(location.hash.slice(1));
+    if (s && bySlug[s]) { if (!current || current.slug !== s) show(bySlug[s], false); }
+    else if (current) hide(false);
+  }
+  window.addEventListener("hashchange", route);
+  window.addEventListener("resize", function () { if (current) fit(); });
+  route();
+})();
+</script>
+</body>
+</html>
