@@ -26,12 +26,27 @@ const { ENTRIES, BASE_URL, SITE_NAME, TAGLINE, codeHtml, fileName, entryHeading 
     if (seen.has(e.slug)) throw new Error(`duplicate slug: "${e.slug}" (${e.human})`);
     seen.add(e.slug);
   }
+  // every programming language appears once (case-insensitive, trimmed); the fallback entry's language counts too
+  const langs = new Map();
+  for (const e of ENTRIES) {
+    const k = e.lang.trim().toLowerCase();
+    if (langs.has(k)) throw new Error(`programming language used twice: "${e.lang.trim()}" (${langs.get(k)} and ${e.human})`);
+    langs.set(k, e.human);
+  }
 }
 const DOMAIN = new URL(BASE_URL).host + new URL(BASE_URL).pathname.replace(/\/$/, ""); // shown in the images
 const entries = ENTRIES.filter((e) => !e.fallback); // the fallback has no page of its own: it shares the home URL
 const SHARE_TAGLINE = "What programming language does your language compile to?";
 
 const LOGO = "<svg class=\"logo\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"32\" height=\"32\" rx=\"8\" fill=\"#FFD23F\"/><path d=\"M6 6.5 12.5 11 6 15.5M26 6.5 19.5 11 26 15.5\" fill=\"none\" stroke=\"#14161F\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g class=\"tongue\"><path d=\"M12.2 20.5h7.6v5a3.8 3.8 0 0 1-7.6 0z\" fill=\"#FF6FA8\" stroke=\"#14161F\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><rect x=\"15.2\" y=\"23\" width=\"1.6\" height=\"4.2\" rx=\".4\" fill=\"#14161F\"/></g><path d=\"M6.5 20.5Q16 24 25.5 20.5\" fill=\"none\" stroke=\"#14161F\" stroke-width=\"2.8\" stroke-linecap=\"round\"/></svg>";
+const GH_REPO = "https://github.com/tonguescript/tonguescript.github.io";
+const STARS = `<a class="stars" href="${GH_REPO}" target="_blank" rel="noopener" aria-label="Star ${SITE_NAME} on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span class="stars-label">Star</span><span class="stars-count" hidden></span></a>`;
+const TROPHY = `<svg class="trophy" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><path d="M9 5h14v8a7 7 0 0 1-14 0z" fill="#FFD23F" stroke="#14161F" stroke-width="2" stroke-linejoin="round"/><path d="M9 8H4.5c0 4 1.7 6 5 6.4M23 8h4.5c0 4-1.7 6-5 6.4" fill="none" stroke="#F2F4F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 20v4M11 27.5h10M12.5 24h7v3.5h-7z" fill="#FF6FA8" stroke="#14161F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const FOOTER = `<footer class="site-foot">
+  <p class="ugly">${TROPHY}<span>I want to become the #1 ugliest website on the Internet</span></p>
+  <p class="credit">a silly game by <a href="https://giolaga.com" target="_blank" rel="noopener">Giovanni Lagan\u00e0</a></p>
+  ${STARS}
+</footer>`;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ldJson = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`;
 const today = new Date().toISOString().slice(0, 10);
@@ -120,6 +135,8 @@ ${entries.map((e) => `      <li><a href="/${e.slug}/">${esc(e.human)}</a></li>`)
 let home = read("index.html");
 home = between(home, "meta", homeMeta);
 home = between(home, "list", listHtml);
+home = between(home, "stars-head", `    ${STARS}`);
+home = between(home, "footer", FOOTER);
 write("index.html", home);
 
 // ---- entry pages: the home template with the card filled in ----
@@ -147,9 +164,11 @@ function entryPage(e) {
   });
   let h = between(home, "meta", meta);
   h = between(h, "list", ""); // the list lives on the home page
+  h = between(h, "stars-head", ""); // the picker header is hidden here: the stars button lives in the footer
   h = mustReplace(h, 'href="style.css"', 'href="../style.css"');
   h = mustReplace(h, 'src="data.js"', 'src="../data.js"');
   h = mustReplace(h, 'src="app.js"', 'src="../app.js"');
+  h = mustReplace(h, 'src="stars.js"', 'src="../stars.js"');
   h = mustReplace(h, "<body>", `<body data-entry="${e.slug}">`);
   // the picker is hidden here; its title stops being a heading so the page has one <h1>
   h = mustReplace(h, '<div class="wrap" id="picker">', '<div class="wrap" id="picker" hidden>');
@@ -203,6 +222,8 @@ ${favicon}
   </div>
   <p class="actions"><a class="btn" href="/">Pick a language</a></p>
 </main>
+${FOOTER}
+<script src="/stars.js"></script>
 </body>
 </html>
 `);

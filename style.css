@@ -168,8 +168,6 @@ h1:hover .logo .tongue, .brand:hover .logo .tongue { animation: wiggle .5s ease-
 .code pre { margin: 0; padding: .6rem .6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .code .ln { display: inline-block; width: 1.3em; color: var(--code-dim); user-select: none; }
 .code .kw { color: var(--signal); }
-.credit { margin: 1rem 0 0; font-size: .875rem; color: var(--muted); }
-.credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; align-items: center; }
 .btn {
   font: inherit;
@@ -281,3 +279,56 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .lost-title { font-weight: 800; font-size: clamp(1.6rem, 6.5vw, 2.6rem); margin: 1rem 0 1.5rem; display: block; max-width: 18em; }
 .lost .code { max-width: 32rem; }
 .lost .actions { margin-top: 1.5rem; }
+
+/* GitHub stars button */
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .3rem .7rem;
+  font-weight: 700;
+  font-size: .9375rem;
+  line-height: 1;
+  color: var(--paper);
+  text-decoration: none;
+  border: 3px solid var(--paper);
+  background: transparent;
+}
+.stars svg { flex: none; display: block; }
+.stars:hover { background: var(--paper); color: var(--ink); }
+.stars-count {
+  background: var(--signal);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: .2rem .5rem;
+  font-size: .8125rem;
+  line-height: 1.1;
+}
+header { position: relative; }
+header .stars { margin: -.5rem 0 1.5rem; }
+@media (min-width: 600px) {
+  header .stars { position: absolute; top: .25rem; right: 0; margin: 0; }
+}
+
+/* footer */
+.site-foot {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem calc(2.5rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .6rem;
+  text-align: center;
+  font-size: .9375rem;
+  border-top: 2px dashed rgba(242, 244, 248, .55);
+}
+.site-foot p { margin: 0; max-width: 28em; }
+.site-foot .ugly { display: flex; flex-direction: column; align-items: center; gap: .35rem; font-family: var(--display); font-weight: 800; font-size: 1.25rem; line-height: 1.15; }
+.site-foot .trophy { flex: none; transform: rotate(-8deg); }
+.site-foot .credit a { color: inherit; text-underline-offset: 3px; }
+.site-foot .stars { margin-top: .4rem; }
+/* the home header already has the button while the picker is showing */
+#picker:not([hidden]) ~ .site-foot .stars { display: none; }
+.result { padding-bottom: 1.5rem; }

@@ -15,10 +15,13 @@ Open `index.html` in your browser, or serve the folder with any static server. T
 Everything that depends on the list of languages is generated from `data.js`, so adding a language means adding one entry there and running the build:
 
 - `<language>/index.html`: a page per language, with the verdict, joke and code sample written into the HTML (works without JavaScript), its own title, description, canonical URL and JSON-LD
+- a footer (the "ugliest website" line, the credit and the GitHub Star button) on the home, every language page and the 404; the Star button on the home also sits in the header. The count is filled in by `stars.js` from the public GitHub API (cached for 10 minutes in `sessionStorage`; no number is shown if the request fails)
 - `index.html`: the meta tags, the JSON-LD and the crawlable "All languages" list (between the marker comments)
 - `og/<language>.png`: link preview, 1200x630
 - `share/<language>.png`: vertical 4:5 card for feeds, 1080x1350 (the Share button sends it on phones and offers Copy image and Download image elsewhere)
 - `sitemap.xml`, `robots.txt`, `404.html`
+
+Each programming language may appear only once in `data.js`: the build fails with a clear message on a repeated language (case-insensitive) or a repeated slug.
 
 The site address lives in one place: `BASE_URL` in `data.js` (the build and the browser code both read it). Then run:
 
