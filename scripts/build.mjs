@@ -18,6 +18,15 @@ const write = (f, s) => writeFileSync(join(root, f), s);
 // One source of truth: data.js is a plain browser script; evaluate it here.
 const D = new Function(read("data.js") + "; return { ENTRIES, BASE_URL, SITE_NAME, TAGLINE, codeHtml, fileName, entryHeading };")();
 const { ENTRIES, BASE_URL, SITE_NAME, TAGLINE, codeHtml, fileName, entryHeading } = D;
+// slugs become folder names and URLs: they must be unique and URL-safe
+{
+  const seen = new Set();
+  for (const e of ENTRIES) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(e.slug)) throw new Error(`slug not URL-safe: "${e.slug}" (${e.human})`);
+    if (seen.has(e.slug)) throw new Error(`duplicate slug: "${e.slug}" (${e.human})`);
+    seen.add(e.slug);
+  }
+}
 const DOMAIN = new URL(BASE_URL).host + new URL(BASE_URL).pathname.replace(/\/$/, ""); // shown in the images
 const entries = ENTRIES.filter((e) => !e.fallback); // the fallback has no page of its own: it shares the home URL
 const SHARE_TAGLINE = "What programming language does your language compile to?";
