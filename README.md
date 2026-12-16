@@ -8,4 +8,6 @@ Open `index.html` in your browser. It is a single file with no dependencies.
 
 Disagree with a pairing? Open an issue or a PR.
 
-A silly game by Giovanni Laganà.
+Play it: https://giolaga.com/what-language-are-you/
+
+A silly game by [Giovanni Laganà](https://giolaga.com).
